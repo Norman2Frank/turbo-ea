@@ -5,6 +5,31 @@ All notable changes to Turbo EA are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.231.0] - 2026-12-04
+
+### Added
+- **Licensed extensions that mirror an outside system can undo their own changes**: an extension may now bring back a card it archived and remove a relation it created, through the same rules, history entries and audit batches as the web app; both are reversed by the batch's **Rollback**.
+- **Rollback puts a deleted relation back**: rolling back a batch that deleted a relation recreates it with its attributes, description and dates. A relation deleted before this version, in bulk (a spreadsheet import, an AI assistant) or by a survey, is still listed as not reversible.
+
+## [2.230.3] - 2026-12-04
+
+### Fixed
+- **An extension you hold a directly issued license for can now be bought from the Store tab.** Buy was offered only when the instance held no license for the extension, so the holder of an evaluation or offline license could not subscribe — not before its end date, not during the grace window, and not after it. Buy now shows whenever no subscription renews the extension, and the Installed tab's **Renew** offers it too when the store has no newer license.
+- **A purchase whose license would replace one covering other extensions** now asks for confirmation, listing them, instead of waiting ten minutes and reporting that no payment confirmation was received.
+
+## [2.230.2] - 2026-12-04
+
+### Fixed
+- Importing an Excel workbook no longer lists existing cards as new when the inventory is filtered, searched or showing another view than the one it was exported from: the import now compares the file with the whole inventory, and matches an archived card by its id ([#1488](https://github.com/vincentmakes/turbo-ea/issues/1488)).
+
+## [2.230.1] - 2026-12-04
+
+### Fixed
+- **Recalculating a calculation that is not active** no longer reports a successful run: the Recalculate button is unavailable on an inactive calculation's row with a hint to switch it on, and a run that computed nothing says so instead of showing "0 succeeded, 0 failed" in green ([#1487](https://github.com/vincentmakes/turbo-ea/issues/1487)). The manual now lists which field types a calculation can target.
+
+### Security
+- **DOMPurify updated to 3.5.1**, which closes two advisories about its `SAFE_FOR_TEMPLATES` option (GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q). Turbo EA does not use that option, so no stored content was exposed.
+
 ## [2.230.0] - 2026-12-03
 
 ### Added
