@@ -5,6 +5,69 @@ All notable changes to Turbo EA are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.239.1] - 2026-12-09
+
+### Fixed
+- A workspace bundle no longer carries an instance's single sign-on configuration (client ID, endpoints, role mapping), AI provider connection, e-mail settings (including the public base URL used in e-mailed links), self-registration switch, MCP switch or update-notice state, and an import no longer overwrites them on the target, including from a bundle exported by an earlier version. The target keeps its own, and a new instance is configured by hand. Which card types offer AI suggestions still travels ([#1507](https://github.com/vincentmakes/turbo-ea/issues/1507)).
+- Previewing a workspace import no longer switches the running e-mail server and public base URL to the ones in the bundle.
+
+### Changed
+- The export from the operations API (`GET /api/v1/ops/export`) follows the same rule: a backup taken through it no longer contains the SSO, AI provider and e-mail settings.
+## [2.239.0] - 2026-12-09
+
+### Added
+- UI SDK 1.46 for extensions: an extension report can leave an opened saved report and return to the viewer's own layout, as core reports do, without discarding that layout.
+
+## [2.238.0] - 2026-12-09
+
+### Added
+- UI SDK 1.45 for extensions: an extension page can read the metamodel through the shared hook, name card types, relation types and subtypes with the same translated labels core shows, and apply the rule core uses to decide whether a card or relation is in effect on a date.
+
+## [2.237.0] - 2026-12-09
+
+### Added
+- Uploaded files can be previewed without downloading them: pictures, PDFs, text files (TXT, Markdown, JSON, XML) and spreadsheets (CSV, XLSX, XLS, ODS) open in a dialog from a card's Resources tab, the Resources page in Admin → Settings and a decision's Files section. Click the file's name or its eye icon; other formats download as before.
+
+### Changed
+- On the Resources page in Admin → Settings, clicking the name of a file that can be previewed now opens the preview instead of downloading it. The download button in the Actions column is unchanged.
+
+## [2.236.0] - 2026-12-09
+
+### Added
+- AI tools connected through the MCP server can read the files uploaded to Turbo EA: list a card's files, read the text of a PDF, Word, PowerPoint, Excel, OpenDocument or text file on a card or a decision page by page, and view uploaded pictures and the pictures in decision and SoAW text, within each user's own permissions (`MCP_FILE_CONTENT_ENABLED=false` turns it off).
+
+### Changed
+- The MCP server's default memory limit is now 768 Mi in the Helm chart and 768M in Docker Compose (`MCP_MEMORY_LIMIT`), to leave room for reading uploaded files.
+
+## [2.235.0] - 2026-12-08
+
+### Added
+- The dependency view can be shown in ArchiMate® notation from View options: cards and relations whose types have an ArchiMate mapping are drawn as ArchiMate elements and relationships, and everything else stays as it is.
+
+### Fixed
+- In the dependency view, a View option changed right after another one (for example Notation right after Show relationship values) could leave the cards showing the old setting until the page was reloaded.
+
+## [2.234.0] - 2026-12-08
+
+### Added
+- Duplicate a Statement of Architecture Work from its menu on the EA Delivery tab: the copy is a new draft with the same initiative, sections and document information, ready to be renamed.
+
+### Fixed
+- The SoAW menu on the EA Delivery tab opened in the top-left corner of the screen instead of next to its button.
+
+## [2.233.0] - 2026-12-08
+
+### Added
+- Card types and their subtypes can be mapped to ArchiMate® 4 elements, and relation types to ArchiMate relationships, in the metamodel admin; the built-in types come mapped.
+- An ArchiMate element can be assigned when creating a card type and when adding a subtype, and the element picker shows a small drawing of each element.
+- An "Apply ArchiMate colours" action in the metamodel admin's More actions menu recolours mapped card types by ArchiMate layer, optionally in shades per type, and "Restore default colours" puts the built-in types back.
+- Diagrams can be drawn in ArchiMate notation, chosen per diagram when it is created (including from the dependency view's Create diagram): cards as ArchiMate 4 shapes filled in their ArchiMate layer's colour and relations as ArchiMate relationship lines.
+- The diagram editor's More actions menu converts an existing diagram to ArchiMate notation or back to standard notation in one undoable step, and "Update ArchiMate shapes and lines" redraws an ArchiMate diagram after its mapping changes.
+
+### Fixed
+- Initiative icons and the selection bar in EA Delivery, the Apps and Data tabs of the Process Navigator drawer, the card icon on the survey response page and the uncoloured cards in the Portfolio report now use the card type's configured colour instead of the default palette.
+- Updating a diagram's drawing through the MCP server no longer deletes the diagram's other settings (colour view, card labels, hidden relation labels and thumbnail).
+
 ## [2.232.0] - 2026-12-08
 
 ### Added
