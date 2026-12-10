@@ -5,6 +5,35 @@ All notable changes to Turbo EA are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.241.2] - 2026-12-10
+
+### Changed
+- A card type's approval requirements are now set at the top of the **Data quality** tab of the card-type editor, and each change is saved as soon as it is made.
+
+## [2.241.1] - 2026-12-10
+
+### Changed
+- On a dashboard **Map**, the mouse wheel scrolls the dashboard again instead of zooming the map; drag still pans.
+- A map location whose place is not in the city list and whose last part is a two- or three-letter code (`Satigny, GE`, `Smalltown, US`) is now counted as not placed instead of landing on the country the code names. Write the country out (`Satigny, Switzerland`) to place the card on it.
+- The map editor's **Only beneath** picker lists cards as an indented hierarchy.
+- The third-party notices, including the credit for the map's GeoNames city list, now ship inside the backend and frontend images and the guide names the source.
+
+## [2.241.0] - 2026-12-10
+
+### Added
+- Approval requirements per card type: administrators can require every required field to be filled and a minimum data quality score before a card can be approved; both are off by default ([#1494](https://github.com/vincentmakes/turbo-ea/discussions/1494)).
+- The Approve action is disabled while a card is not ready for approval, and its menu lists what is missing, each entry leading to where it is filled ([#1494](https://github.com/vincentmakes/turbo-ea/discussions/1494)).
+- The data quality breakdown shows how many points a card still needs to reach its card type's minimum for approval ([#1494](https://github.com/vincentmakes/turbo-ea/discussions/1494)).
+- The AI assistant (MCP) previews an approval the card is not ready for and reports what blocks it instead of failing ([#1494](https://github.com/vincentmakes/turbo-ea/discussions/1494)).
+
+### Security
+- Creating cards in bulk through the API with an approval status now needs the approval permission and passes the same checks as the Approve action; otherwise the card is created as a draft and the result says why ([#1494](https://github.com/vincentmakes/turbo-ea/discussions/1494)).
+
+## [2.240.0] - 2026-12-09
+
+### Added
+- A **Map** chart on dashboards places cards on a world map from a location text field ("City, Country" or a country alone), one dot per place, sized by a number field summed over the cards with nothing else placed beneath them (so a division's head count is not counted twice) or by the number of cards. **Only beneath** narrows it to one card and its hierarchy, so two maps can show two divisions side by side. Locations are matched offline against a bundled list of cities and countries; the cards that could not be placed are counted under the map. A ready-made **Organizations on a map** chart sits in the catalogue.
+
 ## [2.239.1] - 2026-12-09
 
 ### Fixed

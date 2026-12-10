@@ -97,11 +97,22 @@ vi.mock("./DeleteTypeDialog", () => ({
     ) : null,
 }));
 
-vi.mock("./DataQualityPanel", () => ({
-  default: ({ cardType }: { cardType: CardType }) => (
-    <div data-testid="dq-panel" data-type={cardType.key} />
-  ),
-}));
+// The stub by default; `realDqPanel.on` swaps in the real panel for the test
+// that the approval requirements live on the Data quality tab.
+const realDqPanel = vi.hoisted(() => ({ on: false }));
+vi.mock("./DataQualityPanel", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./DataQualityPanel")>();
+  const Real = actual.default;
+  return {
+    ...actual,
+    default: (props: { cardType: CardType; onRefresh: () => void }) =>
+      realDqPanel.on ? (
+        <Real {...props} />
+      ) : (
+        <div data-testid="dq-panel" data-type={props.cardType.key} />
+      ),
+  };
+});
 
 // The stub by default; `realRolePanel.on` swaps in the real panel (with the
 // ref the drawer hands it) for the tests of the header Save committing a role
@@ -278,6 +289,7 @@ function lastPatchBody(): Record<string, unknown> {
 beforeEach(() => {
   mockApi.reset();
   realRolePanel.on = false;
+  realDqPanel.on = false;
   mockApi.on("get", "/calculations/calculated-fields", { Application: ["vendorScore"] });
   mockApi.on("get", /\/metamodel\/types\/[^/]+\/reference-usage$/, { locked: false, missing: 3 });
   mockApi.on("patch", /^\/metamodel\/types\/[^/]+$/, {});
@@ -1896,5 +1908,46 @@ describe("TypeDetailDrawer — the inline add row flags what is missing", () => 
 
     await user.type(keyField, "saas");
     expect(keyField).toHaveAttribute("aria-invalid", "false");
+  });
+});
+
+/* ------------------------------------------------------------------------- */
+/*  Approval requirements (#1494)                                             */
+/* ------------------------------------------------------------------------- */
+
+describe("TypeDetailDrawer — approval requirements live on the Data quality tab", () => {
+  const APP_WITH_APPROVAL = makeCardType({
+    ...APPLICATION_TYPE,
+    approval_requires_fields: true,
+    approval_min_data_quality: 55,
+  });
+
+  it("the Main tab no longer holds them; the Data quality tab does", async () => {
+    realDqPanel.on = true;
+    const { user } = renderDrawer("Application", [APP_WITH_APPROVAL]);
+    await screen.findByRole("dialog");
+    expect(screen.getByTestId("card-layout-editor")).toBeInTheDocument();
+    expect(screen.queryByTestId("type-approval-requirements")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText(ta("metamodel.typeDrawer.approval.requiresFields")),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: ta("metamodel.dataQuality.title") }));
+    const section = await screen.findByTestId("type-approval-requirements");
+    expect(
+      within(section).getByLabelText(ta("metamodel.typeDrawer.approval.requiresFields")),
+    ).toBeChecked();
+  });
+
+  it("the header Save sends neither approval setting", async () => {
+    const { user, onRefresh } = renderDrawer("Application", [APP_WITH_APPROVAL]);
+    await screen.findByRole("dialog");
+    await user.click(screen.getByRole("button", { name: tc("actions.save") }));
+    await waitFor(() => expect(onRefresh).toHaveBeenCalledTimes(1));
+    expect(mockApi.callsOf("patch", "/metamodel/types/Application")).toHaveLength(1);
+    const body = lastPatchBody();
+    expect(body).toHaveProperty("label");
+    expect(body).not.toHaveProperty("approval_requires_fields");
+    expect(body).not.toHaveProperty("approval_min_data_quality");
   });
 });
