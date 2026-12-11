@@ -31,6 +31,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import Autocomplete from "@mui/material/Autocomplete";
 import MaterialSymbol from "@/components/MaterialSymbol";
+import ColumnsResetMenu from "@/components/grid/ColumnsResetMenu";
 import { FilterSectionHeader } from "@/components/FilterSidebarSection";
 import { resetFilterKeys } from "@/lib/filterSections";
 import {
@@ -94,6 +95,7 @@ import {
   EOL_STATUS_LABEL_KEYS,
   typeKeyTracksEol,
 } from "@/lib/eol";
+import { useStateChipSx } from "@/components/filters/stateChipSx";
 
 /* ------------------------------------------------------------------ */
 
@@ -214,8 +216,10 @@ interface Props {
   onSelectedColumnsChange: (cols: Set<string>) => void;
   defaultColumns?: Set<string>;
   onResetColumns?: () => void;
-  // Current grid column layout (order/width/pinning), captured by InventoryPage.
-  // Saved into a view's `column_state`; applied back via `onApplyColumnState`.
+  // Current grid column layout (order/width/pinning/sort), captured by
+  // InventoryPage — carrying only the widths the user set
+  // (`layoutWithExplicitWidths`). Saved into a view's `column_state`; applied
+  // back via `onApplyColumnState`.
   /** Grid colIds frozen to the leading edge; the pin on each row toggles one. */
   frozenColumns: Set<string>;
   onToggleFrozen: (colId: string) => void;
@@ -225,6 +229,10 @@ interface Props {
   columnOrder: string[];
   onColumnOrderChange: (next: string[]) => void;
   onResetColumnOrder?: () => void;
+  /** Whether the user has sized any column — shows the Reset widths button. */
+  hasCustomColumnWidths?: boolean;
+  /** Drops every stored column width (`useColumnWidths.resetWidths`). */
+  onResetColumnWidths?: () => void;
   columnState?: ColumnLayoutItem[];
   onApplyColumnState?: (state: ColumnLayoutItem[] | null) => void;
   // The grid's current AG Grid column-filter model (a layer separate from these
@@ -551,6 +559,8 @@ export default function InventoryFilterSidebar({
   columnOrder,
   onColumnOrderChange,
   onResetColumnOrder,
+  hasCustomColumnWidths,
+  onResetColumnWidths,
   columnState,
   onApplyColumnState,
   columnFilterModel,
@@ -575,6 +585,7 @@ export default function InventoryFilterSidebar({
   viaColumnsFor,
   onApplyViewViaColumns,
 }: Props) {
+  const chipSx = useStateChipSx();
   const { t, i18n } = useTranslation(["inventory", "common"]);
   // EOL status labels live in the reports namespace — the EOL report owns
   // them, and a second copy here is how the two drift apart.
@@ -1065,7 +1076,8 @@ export default function InventoryFilterSidebar({
       bm.column_state as ColumnLayoutItem[] | undefined,
       bookmarkViaColumns(bm),
     );
-    // Restore the saved column layout (order/width/pinning). Applied after the
+    // Restore the saved column layout (order/width/pinning/sort; a width
+    // overrides the user's own only where it differs from the column's default). Applied after the
     // visibility set above so the grid's columnDefs have rebuilt first.
     if (onApplyColumnState) {
       const layout = stored.columnState ?? null;
@@ -1467,11 +1479,7 @@ export default function InventoryFilterSidebar({
                       size="small"
                       onClick={() => toggleApprovalStatus(s.key)}
                       variant={filters.approvalStatuses.includes(s.key) ? "filled" : "outlined"}
-                      sx={
-                        filters.approvalStatuses.includes(s.key)
-                          ? { bgcolor: s.color, color: "common.white", borderColor: s.color }
-                          : { borderColor: s.color, color: s.color }
-                      }
+                      sx={chipSx(s.color, filters.approvalStatuses.includes(s.key))}
                     />
                   ))}
                 </Box>
@@ -1499,11 +1507,7 @@ export default function InventoryFilterSidebar({
                         onClick={() => toggleOrigin(o.key)}
                         variant={selected ? "filled" : "outlined"}
                         data-origin-option={o.key}
-                        sx={
-                          selected
-                            ? { bgcolor: o.color, color: "common.white", borderColor: o.color }
-                            : { borderColor: o.color, color: o.color }
-                        }
+                        sx={chipSx(o.color, selected)}
                       />
                     );
                   })}
@@ -1528,11 +1532,7 @@ export default function InventoryFilterSidebar({
                       size="small"
                       onClick={() => toggleLifecyclePhase(p.key)}
                       variant={filters.lifecyclePhases.includes(p.key) ? "filled" : "outlined"}
-                      sx={
-                        filters.lifecyclePhases.includes(p.key)
-                          ? { bgcolor: p.color, color: "common.white", borderColor: p.color }
-                          : { borderColor: p.color, color: p.color }
-                      }
+                      sx={chipSx(p.color, filters.lifecyclePhases.includes(p.key))}
                     />
                   ))}
                   <EmptyChip
@@ -1661,11 +1661,7 @@ export default function InventoryFilterSidebar({
                           })
                         }
                         variant={selected ? "filled" : "outlined"}
-                        sx={
-                          selected
-                            ? { bgcolor: dq.color, color: "common.white", borderColor: dq.color }
-                            : { borderColor: dq.color, color: dq.color }
-                        }
+                        sx={chipSx(dq.color, selected)}
                       />
                     );
                   })}
@@ -2226,6 +2222,8 @@ export default function InventoryFilterSidebar({
               columnOrder={columnOrder}
               onColumnOrderChange={onColumnOrderChange}
               onResetColumnOrder={onResetColumnOrder}
+              hasCustomColumnWidths={hasCustomColumnWidths}
+              onResetColumnWidths={onResetColumnWidths}
               columnsChanged={columnsChanged}
               t={t}
             />
@@ -2837,6 +2835,8 @@ function ColumnsTab({
   columnOrder,
   onColumnOrderChange,
   onResetColumnOrder,
+  hasCustomColumnWidths,
+  onResetColumnWidths,
   t,
 }: {
   types: CardType[];
@@ -2853,6 +2853,8 @@ function ColumnsTab({
   columnOrder: string[];
   onColumnOrderChange: (next: string[]) => void;
   onResetColumnOrder?: () => void;
+  hasCustomColumnWidths?: boolean;
+  onResetColumnWidths?: () => void;
   t: (key: string, opts?: Record<string, unknown>) => string;
 }) {
   const { i18n } = useTranslation();
@@ -3019,6 +3021,7 @@ function ColumnsTab({
   const someStakeholdersChecked = stakeholderKeys.some((k) => selectedColumns.has(k));
 
   const totalSelected = selectedColumns.size;
+  const showResetWidths = !!hasCustomColumnWidths && !!onResetColumnWidths;
 
   return (
     <>
@@ -3070,22 +3073,21 @@ function ColumnsTab({
       )}
 
       {/* Selected count + reset/clear */}
-      {(totalSelected > 0 || columnsChanged) && (
+      {(totalSelected > 0 || columnsChanged || showResetWidths) && (
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
           <Typography variant="caption" color="text.secondary">
             {t("columns.selectedCount", { count: totalSelected })}
           </Typography>
           <Box sx={{ display: "flex", gap: 0.5 }}>
-            {columnsChanged && onResetColumns && (
-              <Button
-                size="small"
-                onClick={onResetColumns}
-                startIcon={<MaterialSymbol icon="restart_alt" size={14} />}
-                sx={{ textTransform: "none", fontSize: 12, minWidth: 0, px: 1 }}
-              >
-                {t("columns.reset")}
-              </Button>
-            )}
+            <ColumnsResetMenu
+              label={t("columns.reset")}
+              canResetColumns={!!columnsChanged}
+              onResetColumns={onResetColumns}
+              hasCustomWidths={showResetWidths}
+              onResetWidths={onResetColumnWidths}
+              iconSize={14}
+              sx={{ textTransform: "none", fontSize: 12, minWidth: 0, px: 1 }}
+            />
             <Button
               size="small"
               onClick={() => onSelectedColumnsChange(new Set(LOCKED_COLUMN_KEYS))}

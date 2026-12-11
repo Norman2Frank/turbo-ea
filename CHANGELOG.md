@@ -5,6 +5,37 @@ All notable changes to Turbo EA are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.243.0] - 2026-12-11
+
+### Changed
+- Dark mode uses a lighter blue for links, tabs, buttons and selected controls, so blue text is readable on the dark background.
+
+### Fixed
+- The Process Map and Capability Map are readable in dark mode: card headers are shaded on a dark scale with light text, a process with no value no longer has a dark title on a dark header, and the chips on a header are no longer white on white.
+- On the Process Map and Capability Map, a card title keeps a readable colour on every shade, in light mode too.
+- In dark mode, coloured labels and chips are readable across the app: a card's type under its title, the process bands of the Process Navigator, role, status and category chips, the End-of-Life report's figures, countdowns and bar labels, saved-report and web-portal chips, change highlights in the History tab and in document version comparisons.
+- The level chips of a card's hierarchy keep a readable text colour on every level, and the path chips no longer fade out on deep levels.
+- The selected icon in the icon picker, drop targets in the card layout editor and the recommended option in TurboLens Architect are highlighted again.
+
+## [2.242.1] - 2026-12-11
+
+### Fixed
+- Clicking a diagram change in **Recent activity** opens the diagram instead of a "Card not found" page; diagram changes have their own icon and wording, and are listed only for people who can view diagrams.
+
+## [2.242.0] - 2026-12-10
+
+### Added
+- A cell whose text is cut off shows its full text on hover, in every table ([#1514](https://github.com/vincentmakes/turbo-ea/discussions/1514)).
+- **Reset** in the Columns tab of every table offers **Reset columns** and **Reset widths**; **Reset widths** returns all columns to their default width once one has been resized ([#1514](https://github.com/vincentmakes/turbo-ea/discussions/1514)).
+- A workspace import lists the extensions the imported workspace uses that are not installed here, with a link to **Admin → Extensions**: what an extension added to cards travels with the transfer, the extension itself does not.
+
+### Changed
+- The Store tile of an installed extension that has a newer version shows the installed version next to "update available".
+
+### Fixed
+- A column width you set in any table, by dragging or double-clicking the header's edge, no longer snaps back: it is remembered per column and stays when you sort, page, filter, change columns, switch card type or open a saved view ([#1514](https://github.com/vincentmakes/turbo-ea/discussions/1514)).
+- In the Resources, Audit log and Security & admin log tables, the default newest-first sort no longer replaces a sort you have chosen.
+
 ## [2.241.2] - 2026-12-10
 
 ### Changed
